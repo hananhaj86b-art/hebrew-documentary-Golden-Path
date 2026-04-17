@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>שביל הזהב להצלחה - מחולל תעודות</title>
+    <!-- ייבוא ספריות העיצוב והגופנים -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700&family=Frank+Ruhl+Libre:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold-primary: #D4AF37;
+            --gold-dark: #AA882E;
+            --gold-light: #F3E5AB;
+            --bg-cream: #FDFBF7;
+        }
+
+        body {
+            font-family: 'Assistant', sans-serif;
+            background-color: #f3f4f6;
+        }
+
+        .title-font {
+            font-family: 'Frank Ruhl Libre', serif;
+        }
+
+        /* הגדרות גודל תעודה A4 */
+        .a4-container {
+            width: 210mm;
+            min-height: 297mm;
+            background-color: var(--bg-cream);
+            background-image: radial-gradient(circle at 50% 50%, #ffffff 0%, #FDFBF7 100%);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cert-border {
+            position: absolute;
+            top: 15mm;
+            bottom: 15mm;
+            left: 15mm;
+            right: 15mm;
+            border: 2px solid var(--gold-primary);
+            outline: 6px double var(--gold-primary);
+            outline-offset: 4px;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .gold-text {
+            background: linear-gradient(to left, var(--gold-dark), var(--gold-primary), var(--gold-dark));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .custom-bullet li {
+            position: relative;
+            padding-right: 1.5rem;
+            margin-bottom: 0.5rem;
+            font-size: 1.05rem;
+            color: #374151;
+        }
+
+        .custom-bullet li::before {
+            content: '✦';
+            position: absolute;
+            right: 0;
+            color: var(--gold-primary);
+            font-size: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        /* רקע שביל הזהב - SVG */
+        .golden-path-bg {
+            position: absolute;
+            top: 25%;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            opacity: 0.05;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* הגדרות הדפסה - מסתיר את התפריט ומדפיס רק את התעודה */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
+            body {
+                background: white;
+                margin: 0;
+                padding: 0;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .a4-container {
+                margin: 0;
+                box-shadow: none;
+                width: 100%;
+                height: 100vh;
+                page-break-after: avoid;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row">
+
+    <!-- תפריט צדדי / טופס הזנת נתונים (לא מודפס) -->
+    <aside class="no-print w-full md:w-80 bg-white border-l border-gray-200 p-6 shadow-lg z-20 flex flex-col h-auto md:h-screen sticky top-0 overflow-y-auto">
+        <div class="mb-8 text-center">
+            <h1 class="text-2xl font-bold text-gray-800 title-font mb-2">מחולל תעודות</h1>
+            <p class="text-sm text-gray-500">שביל הזהב להצלחה</p>
+        </div>
+
+        <form id="cert-form" class="space-y-4 flex-grow">
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">שם התלמיד/ה</label>
+                <input type="text" id="input-student" placeholder="לדוגמה: ישראל ישראלי" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-yellow-500 outline-none transition-all">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">כיתה</label>
+                <input type="text" id="input-class" placeholder="לדוגמה: י&quot;ב 3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-yellow-500 outline-none transition-all">
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">שם בית הספר</label>
+                <input type="text" id="input-school" placeholder="לדוגמה: תיכון אלון" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-yellow-500 outline-none transition-all">
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">שם המורה</label>
+                <input type="text" id="input-teacher" placeholder="לדוגמה: חנאן חאג'" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-yellow-500 outline-none transition-all">
+            </div>
+
+            <div class="pt-4 space-y-3">
+                <button type="button" onclick="updateCertificate()" class="w-full bg-gray-900 text-white font-semibold py-3 rounded-lg hover:bg-gray-800 transition-colors shadow-md">
+                    הפק תעודה
+                </button>
+                <button type="button" onclick="window.print()" class="w-full bg-yellow-500 text-yellow-950 font-semibold py-3 rounded-lg hover:bg-yellow-400 transition-colors shadow-md flex justify-center items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                    </svg>
+                    הדפס / הורד PDF
+                </button>
+            </div>
+        </form>
+    </aside>
+
+    <!-- אזור התצוגה המקדימה של התעודה -->
+    <main class="flex-grow p-4 md:p-8 flex justify-center items-center overflow-x-auto relative">
+        <div class="a4-container rounded-sm flex flex-col items-center justify-between py-[25mm] px-[20mm]">
+            
+            <!-- מסגרת חיצונית -->
+            <div class="cert-border"></div>
+
+            <!-- רקע ויזואלי - שביל הזהב -->
+            <svg class="golden-path-bg" viewBox="0 0 1000 500" preserveAspectRatio="none">
+                <path d="M0,250 C200,400 400,100 600,250 C800,400 900,150 1000,250" fill="none" stroke="#D4AF37" stroke-width="8" stroke-dasharray="15, 10"/>
+                <path d="M0,270 C200,420 400,120 600,270 C800,420 900,170 1000,270" fill="none" stroke="#AA882E" stroke-width="2"/>
+            </svg>
+
+            <!-- כותרת עליונה -->
+            <header class="text-center w-full z-20 relative">
+                <div class="mb-4">
+                    <img src="https://www.dropbox.com/scl/fi/n99ekuziwuwo0gw6ayyz4/1c81ae1c-2456-410c-999a-36e725a9728b.png?rlkey=63ta8ngn55sdabt6mfdbyt10z&st=70tr43s5&raw=1" alt="לוגו התוכנית" class="mx-auto h-20 md:h-24 object-contain">
+                </div>
+                <h1 class="text-5xl md:text-6xl font-black title-font mb-3 gold-text tracking-tight">שביל הזהב להצלחה</h1>
+                <h2 class="text-xl md:text-2xl font-semibold text-gray-700 title-font">תעודת סיום – הכנה לבגרות בעברית כשפה שנייה (שאלון 014271)</h2>
+            </header>
+
+            <!-- פרטי התלמיד -->
+            <section class="w-full my-8 z-20">
+                <div class="bg-white/60 backdrop-blur-sm border border-[#D4AF37]/30 rounded-xl p-6 shadow-sm mx-auto max-w-3xl flex flex-wrap justify-around items-center text-lg">
+                    <div class="flex items-center gap-2 m-2">
+                        <span class="font-bold text-gray-800">שם התלמיד/ה:</span>
+                        <span id="display-student" class="border-b-2 border-gray-400 min-w-[150px] inline-block text-center text-[#AA882E] font-semibold pb-1">________________</span>
+                    </div>
+                    <div class="flex items-center gap-2 m-2">
+                        <span class="font-bold text-gray-800">כיתה:</span>
+                        <span id="display-class" class="border-b-2 border-gray-400 min-w-[80px] inline-block text-center text-[#AA882E] font-semibold pb-1">______</span>
+                    </div>
+                    <div class="flex items-center gap-2 m-2">
+                        <span class="font-bold text-gray-800">בית ספר:</span>
+                        <span id="display-school" class="border-b-2 border-gray-400 min-w-[150px] inline-block text-center text-[#AA882E] font-semibold pb-1">________________</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- סילבוס / נושאי הלימוד -->
+            <section class="w-full grid grid-cols-3 gap-6 px-4 z-20">
+                
+                <!-- עמודה 1 -->
+                <div class="bg-white/80 p-5 border border-gray-100 rounded-lg shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-full h-1 bg-gradient-to-l from-[#D4AF37] to-transparent"></div>
+                    <h3 class="title-font text-xl font-bold text-gray-800 mb-4 border-b border-gray-200 pb-2">הבנת הנקרא</h3>
+                    <ul class="custom-bullet">
+                        <li>איתור מידע והבנה</li>
+                        <li>זיהוי רעיון מרכזי</li>
+                        <li>הסקת מסקנות</li>
+                        <li>הבנת מטרת הכותב וקהל יעד</li>
+                        <li>משמעות מילים לפי הקשר</li>
+                        <li>הבעת דעה ונימוק</li>
+                    </ul>
+                </div>
+
+                <!-- עמודה 2 -->
+                <div class="bg-white/80 p-5 border border-gray-100 rounded-lg shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-full h-1 bg-gradient-to-l from-[#D4AF37] to-transparent"></div>
+                    <h3 class="title-font text-xl font-bold text-gray-800 mb-4 border-b border-gray-200 pb-2">הפקה כתובה – סיכום בורר</h3>
+                    <ul class="custom-bullet">
+                        <li>כתיבת סיכום קצר (3–5 שורות)</li>
+                        <li>שמירה על מבנה תקין</li>
+                        <li>דיוק לשוני</li>
+                        <li>התאמה לנמען</li>
+                    </ul>
+                </div>
+
+                <!-- עמודה 3 -->
+                <div class="bg-white/80 p-5 border border-gray-100 rounded-lg shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-full h-1 bg-gradient-to-l from-[#D4AF37] to-transparent"></div>
+                    <h3 class="title-font text-xl font-bold text-gray-800 mb-4 border-b border-gray-200 pb-2">ידע לשון</h3>
+                    <ul class="custom-bullet">
+                        <li>הפועל (שורש ובניין)</li>
+                        <li>השם ומבנה מילים</li>
+                        <li>מילות יחס</li>
+                        <li>סוגי משפטים</li>
+                        <li>מילות קישור</li>
+                        <li>תקינות לשונית</li>
+                    </ul>
+                </div>
+
+            </section>
+
+            <!-- אזור חתימה תחתון -->
+            <footer class="w-full text-center mt-10 z-20">
+                <p class="text-xl font-medium text-gray-800 mb-12 max-w-3xl mx-auto leading-relaxed">
+                    "התלמיד/ה השלים/ה בהצלחה את מסלול הלמידה '<span class="text-[#AA882E] font-bold">שביל הזהב להצלחה</span>' והפגין/ה שליטה במיומנויות הנדרשות לבחינת הבגרות."
+                </p>
+
+                <div class="flex justify-around items-end mt-8">
+                    <!-- חתימת המורה -->
+                    <div class="text-center">
+                        <div class="w-48 border-b border-gray-600 mb-2 h-8 text-xl text-gray-700 flex items-end justify-center"></div>
+                        <span class="text-gray-600 font-semibold block">שם המורה: <span id="display-teacher">________</span></span>
+                    </div>
+                    
+                    <!-- חותמת נוי -->
+                    <div class="w-24 h-24 rounded-full border-4 border-[#D4AF37] flex items-center justify-center opacity-80 relative">
+                        <div class="absolute inset-1 rounded-full border border-[#D4AF37] border-dashed"></div>
+                        <span class="title-font text-[#AA882E] font-bold transform -rotate-12">בהצטיינות</span>
+                    </div>
+
+                    <!-- מקום חתימה בכתב יד -->
+                    <div class="text-center">
+                        <div class="w-48 border-b border-gray-600 mb-2 h-8"></div>
+                        <span class="text-gray-600 font-semibold block">חתימה</span>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </main>
+
+    <!-- סקריפט JavaScript לעדכון הנתונים בתעודה -->
+    <script>
+        function updateCertificate() {
+            // לקיחת הנתונים מהטופס
+            const student = document.getElementById('input-student').value.trim();
+            const className = document.getElementById('input-class').value.trim();
+            const school = document.getElementById('input-school').value.trim();
+            const teacher = document.getElementById('input-teacher').value.trim();
+
+            // הצגת הנתונים בתעודה (אם ריק - מוצג קו תחתון)
+            document.getElementById('display-student').textContent = student || '________________';
+            document.getElementById('display-class').textContent = className || '______';
+            document.getElementById('display-school').textContent = school || '________________';
+            document.getElementById('display-teacher').textContent = teacher || '________';
+        }
+
+        // עדכון אוטומטי בעת הקלדה בטופס
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('input', updateCertificate);
+        });
+    </script>
+</body>
+</html>
